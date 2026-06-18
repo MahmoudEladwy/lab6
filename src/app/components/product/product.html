@@ -10,12 +10,12 @@
 <!-- Categories -->
 <select [(ngModel)]="selectedCategory">
 
-  <option [value]="0">
+  <option value="">
     All Categories
   </option>
 
   @for(cat of CategoryList; track cat.ID){
-    <option [value]="cat.ID">
+    <option [value]="cat.Slug">
       {{ cat.Name }}
     </option>
   }
@@ -33,31 +33,21 @@
       <img [src]="product.Img" alt="product">
 <h3>{{ product.Name | uppercase}}</h3>
 
-
-
-
-<!-- SlicePipe -->
 <p>
-
   {{ product.Name | slice:0:10 }}
 </p>
 
-<!-- Currency Pipe - No Decimal Places -->
 <p>
- 
   {{ product.Price | currency:'USD':'symbol':'1.0-0' }}
 </p>
 
-<!-- Currency Pipe - Two Decimal Places -->
 <p>
-
   {{ product.Price | currency:'USD':'symbol':'1.2-2' }}
 </p>
 
 <p>
     {{product.Quantity}}
 </p>
-      <!-- Status -->
       @switch(product.Quantity){
 
         @case(0){

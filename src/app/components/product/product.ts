@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -13,17 +13,23 @@ import { IProduct } from '../../common/IProduct';
   templateUrl: './product.html',
   styleUrls: ['./product.css']
 })
-export class ProductComponent {
+export class ProductComponent implements OnInit {
 
   searchText: string = '';
-  selectedCategory: number = 0;
+  selectedCategory: string = '';
 
-  CategoryList: ICategory[];
-  ProductList: IProduct[];
+  CategoryList: ICategory[] = [];
+  ProductList: IProduct[] = [];
 
-  constructor(private productsService: ProductsService, private router: Router) {
-    this.CategoryList = this.productsService.getCategories();
-    this.ProductList = this.productsService.getAllProducts();
+  constructor(private productsService: ProductsService, private router: Router) {}
+
+  ngOnInit() {
+    this.productsService.getAllProducts().subscribe(products => {
+      this.ProductList = products;
+    });
+    this.productsService.getCategories().subscribe(cats => {
+      this.CategoryList = cats;
+    });
   }
 
   buyProduct(product: IProduct) {
@@ -33,21 +39,18 @@ export class ProductComponent {
   }
 
   showDetails(productId: number) {
-    this.router.navigate(['/products', productId]).then(() => {
-      console.log('Navigation completed to product details');
-    });
+    this.router.navigate(['/products', productId]);
   }
 
   get filteredProducts() {
     return this.ProductList.filter(product => {
-
       const matchName =
         product.Name.toLowerCase()
           .includes(this.searchText.toLowerCase());
 
       const matchCategory =
-        this.selectedCategory == 0 ||
-        product.CategoryID == this.selectedCategory;
+        this.selectedCategory === '' ||
+        product.Category === this.selectedCategory;
 
       return matchName && matchCategory;
     });

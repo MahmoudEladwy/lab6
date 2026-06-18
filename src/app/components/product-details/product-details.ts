@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ProductsService } from '../../services/products.service';
@@ -15,7 +15,7 @@ import { IProduct } from '../../common/IProduct';
       <p><strong>Price:</strong> {{ product.Price | currency:'USD' }}</p>
       <p><strong>Quantity:</strong> {{ product.Quantity }}</p>
       <p><strong>Description:</strong> {{ product.Description }}</p>
-      <p><strong>Category ID:</strong> {{ product.CategoryID }}</p>
+      <p><strong>Category:</strong> {{ product.Category }}</p>
     </div>
     <ng-template #notFound>
       <h2>Product not found</h2>
@@ -27,7 +27,7 @@ import { IProduct } from '../../common/IProduct';
     p { font-size: 1.1rem; color: #555; }
   `]
 })
-export class ProductDetailsComponent {
+export class ProductDetailsComponent implements OnInit {
   product: IProduct | undefined;
 
   constructor() {
@@ -36,7 +36,11 @@ export class ProductDetailsComponent {
 
     route.paramMap.subscribe(params => {
       const id = Number(params.get('id'));
-      this.product = productsService.getProductByID(id);
+      productsService.getProductByID(id).subscribe(p => {
+        this.product = p;
+      });
     });
   }
+
+  ngOnInit() {}
 }

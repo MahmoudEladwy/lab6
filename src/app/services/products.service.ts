@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
 import { IProduct } from '../common/IProduct';
 import { ICategory } from '../common/ICategory';
 
@@ -7,74 +9,47 @@ import { ICategory } from '../common/ICategory';
 })
 export class ProductsService {
 
-  private CategoryList: ICategory[] = [
-    { ID: 1, Name: 'Laptops' },
-    { ID: 2, Name: 'Mobiles' },
-    { ID: 3, Name: 'Accessories' }
-  ];
+  private apiUrl = 'https://dummyjson.com/products';
 
-  private ProductList: IProduct[] = [
-    {
-      ID: 1,
-      Name: 'Dell Latitude Laptop',
-      Quantity: 10,
-      Price: 25000,
-      Img: 'https://placehold.co/300x200?text=Dell+Laptop',
-      CategoryID: 1,
-      Description: 'High-performance laptop for professionals'
-    },
-    {
-      ID: 2,
-      Name: 'HP EliteBook',
-      Quantity: 2,
-      Price: 30000,
-      Img: 'https://placehold.co/300x200?text=HP+EliteBook',
-      CategoryID: 1,
-      Description: 'Premium business laptop with excellent build quality'
-    },
-    {
-      ID: 3,
-      Name: 'IPhone 15 Pro Max',
-      Quantity: 1,
-      Price: 65000,
-      Img: 'https://placehold.co/300x200?text=iPhone+15',
-      CategoryID: 2,
-      Description: 'Latest iPhone with advanced camera system'
-    },
-    {
-      ID: 4,
-      Name: 'Samsung S25 Ultra',
-      Quantity: 0,
-      Price: 55000,
-      Img: 'https://placehold.co/300x200?text=Samsung+S25',
-      CategoryID: 2,
-      Description: 'Flagship Android smartphone with stunning display'
-    },
-    {
-      ID: 5,
-      Name: 'Wireless Mouse',
-      Quantity: 15,
-      Price: 800,
-      Img: 'https://placehold.co/300x200?text=Wireless+Mouse',
-      CategoryID: 3,
-      Description: 'Ergonomic wireless mouse for comfortable computing'
+  constructor(private http: HttpClient) {}
+
+  getAllProducts(): Observable<IProduct[]> {
+    return this.http.get<any>(`${this.apiUrl}?limit=0`).pipe(
+      map(res => res.products.map((p: any) => this.mapProduct(p)))
+    );
+  }
+
+  getProductByID(prodID: number): Observable<IProduct> {
+    return this.http.get<any>(`${this.apiUrl}/${prodID}`).pipe(
+      map(p => this.mapProduct(p))
+    );
+  }
+
+    getCategories(): Observable<ICategory[]> {
+      return this.http.get<any[]>(`${this.apiUrl}/categories`).pipe(
+        map(cats => cats.map((c: any, index: number) => ({
+          ID: index + 1,
+          Name: c.name,
+          Slug: c.slug
+        })))
+      );
     }
-  ];
 
-  getCategories(): ICategory[] {
-    return this.CategoryList;
+  searchProducts(query: string): Observable<IProduct[]> {
+    return this.http.get<any>(`${this.apiUrl}/search?q=${query}`).pipe(
+      map(res => res.products.map((p: any) => this.mapProduct(p)))
+    );
   }
 
-  getAllProducts(): IProduct[] {
-    return this.ProductList;
-  }
-
-  getProductsByCatID(catID: number): IProduct[] {
-    if (catID === 0) return this.ProductList;
-    return this.ProductList.filter(p => p.CategoryID === catID);
-  }
-
-  getProductByID(prodID: number): IProduct | undefined {
-    return this.ProductList.find(p => p.ID === prodID);
+  private mapProduct(p: any): IProduct {
+    return {
+      ID: p.id,
+      Name: p.title,
+      Quantity: p.stock,
+      Price: p.price,
+      Description: p.description,
+      Img: p.thumbnail,
+      Category: p.category
+    };
   }
 }

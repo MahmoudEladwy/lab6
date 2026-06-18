@@ -5,5 +5,5 @@ export interface IProduct {
     Price: number;
     Description: string;
     Img: string;
-    CategoryID: number;
+    Category: string;
 }

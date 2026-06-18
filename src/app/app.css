@@ -9,8 +9,18 @@ nav a {
   text-decoration: none;
   padding: 5px 10px;
   border-radius: 4px;
+  cursor: pointer;
 }
 nav a.active {
   background: #007bff;
   font-weight: bold;
+}
+.spacer {
+  flex: 1;
+}
+.logout-btn {
+  background: #dc3545;
+}
+.logout-btn:hover {
+  background: #c82333;
 }
